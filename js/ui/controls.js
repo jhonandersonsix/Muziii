@@ -1,13 +1,14 @@
 // Muzi · controles: botones del reproductor, barras (avance, mezcla, volumen), temporizador de clase,
 // atajos de teclado y controles del sistema (teclas multimedia / pantalla bloqueada).
 
-import { $, fmt, clamp, thumb } from '../core/utils.js';
+import { $, fmt, clamp, thumb, cleanTitle } from '../core/utils.js';
 import { state, update, current } from '../core/store.js';
 import { MAX_FADE, TIMER_STEPS } from '../core/config.js';
 import { toggle, mixNow, previous, setPlaying } from '../core/player.js';
 import * as decks from '../services/decks.js';
 import { toast, burst } from './effects.js';
 import { setProjector } from './panels.js';
+import { openBigQR, closeBigQR, bigQROpen } from './add.js';
 
 let seeking = false;
 
@@ -80,7 +81,7 @@ export function updateMediaSession() {
   lastMeta = t.id + t.title;
   try {
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: t.title || 'Muzi', artist: t.who ? 'La puso ' + t.who : 'Muzi', album: 'Muzi · La playlist de tu clase',
+      title: cleanTitle(t.title) || 'Muzi', artist: t.who ? 'La puso ' + t.who : 'Muzi', album: 'Muzi · La playlist de tu clase',
       artwork: [{ src: thumb(t.vid, 'hqdefault'), sizes: '480x360', type: 'image/jpeg' }]
     });
   } catch { /* navegador sin soporte */ }
@@ -109,6 +110,7 @@ function initShortcuts() {
     else if (k === 's') $('shufA').click();
     else if (k === 'l') $('bLike').click();
     else if (k === 'p') setProjector(!document.body.classList.contains('proj'));
+    else if (k === 'q') bigQROpen() ? closeBigQR() : openBigQR();
     else if (e.key === 'Escape') setProjector(false);
     else if (e.key === '/') { e.preventDefault(); $('q').focus(); }
   });
@@ -120,7 +122,12 @@ export function initControls() {
   $('next').onclick = mixNow;
   $('mixA').onclick = mixNow;
   $('prev').onclick = previous;
-  $('shufA').onclick = $('shufB').onclick = () => { state.shuffle = !state.shuffle; update(); toast(state.shuffle ? 'Aleatorio activado 🔀' : 'Orden de la cola'); };
+  $('shufA').onclick = $('shufB').onclick = () => {
+    state.shuffle = !state.shuffle; update();
+    toast(state.shuffle
+      ? (state.voteMode ? 'Aleatorio activado 🔀 (mientras «Más votadas» esté prendido, mandan los votos)' : 'Aleatorio activado 🔀')
+      : 'Orden de la cola');
+  };
   $('rep').onclick = () => { state.repeat = !state.repeat; update(); toast(state.repeat ? 'La lista se repite al terminar' : 'La lista se detiene al terminar'); };
   $('bLike').onclick = e => { const t = current(); if (!t) return; t.liked = !t.liked; update(); if (t.liked) burst(8, e.clientX, e.clientY); };
   initSliders(); startClock(); initTimer(); initMediaSession(); initShortcuts();

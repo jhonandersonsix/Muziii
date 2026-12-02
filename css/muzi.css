@@ -13,7 +13,7 @@
 .splash-sub{font-size:16px;font-weight:600;color:var(--z3);animation:rise .6s .55s both}
 @keyframes drop{from{opacity:0;transform:translateY(-60px) rotate(-12deg)}to{opacity:1;transform:none}}
 .app{transition:transform .8s var(--ease-pop),opacity .6s}
-.booting .app{transform:translateY(30px) scale(.98);opacity:0}
+
 
 @media (prefers-reduced-motion:reduce){.splash{display:none}.booting .app{transform:none;opacity:1}}
 

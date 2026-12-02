@@ -1,0 +1,79 @@
+/* Muzi v7 · ajustes de la auditoría: filtros ordenados, "Mezclar ya" con texto, QR grande y proyector sin choques */
+
+/* ---------- filtros ---------- */
+.chip .cnt{font-style:normal;font-size:11px;font-weight:700;min-width:20px;height:20px;padding:0 6px;border-radius:999px;display:inline-grid;place-items:center;background:rgba(255,255,255,.08);color:var(--mute)}
+.chip .cnt:empty{display:none}
+.chip.on .cnt{background:rgba(13,11,26,.18);color:var(--bg)}
+.fsep{width:1px;align-self:stretch;margin:4px 6px;background:var(--line)}
+/* el orden por votos es un interruptor, no un filtro */
+.chip.mode{gap:10px}
+.chip.mode .sw{position:relative;flex:none;width:30px;height:18px;border-radius:999px;background:rgba(255,255,255,.16);transition:background .25s}
+.chip.mode .sw::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:transform .25s var(--ease-pop)}
+.chip.mode.on .sw{background:rgba(255,255,255,.35)}
+.chip.mode.on .sw::after{transform:translateX(12px)}
+
+/* número = lugar en el que va a sonar */
+.tr .num.nx1{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:999px;background:var(--volt);color:var(--bg);font-weight:800;font-size:13px}
+.tr:hover .num.nx1{display:none}
+
+/* ---------- "Mezclar ya" con texto ---------- */
+.mixnow{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 12px;white-space:nowrap;flex:none;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--z3);font-size:13px;font-weight:700;transition:background .2s,border-color .2s,transform .2s var(--ease-pop)}
+.mixnow svg{width:20px;height:20px}
+.mixnow:hover{background:rgba(255,255,255,.09);border-color:var(--line2,rgba(255,255,255,.25));color:var(--fg);transform:translateY(-2px)}
+.mixnow:active{transform:translateY(1px)}
+
+/* ---------- QR del panel: más grande y con botón para ampliar ---------- */
+.qrcard{align-items:center}
+.qrzoom{position:relative;flex:none;width:116px;height:116px;padding:6px;border-radius:14px;background:#fff;cursor:zoom-in;transition:transform .25s var(--ease-pop)}
+.qrzoom:hover{transform:scale(1.04) rotate(-2deg)}
+.qrzoom #qr,.qrzoom #qr canvas,.qrzoom #qr img{width:104px!important;height:104px!important;padding:0;background:none}
+.qrzoom .zoomtag{position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);white-space:nowrap;font-size:10px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--volt);color:var(--bg);box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.qrbig-btn{margin-top:10px;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:800;color:var(--bg);background:var(--volt)}
+.qrbig-btn:hover{filter:brightness(1.08)}
+
+/* ---------- QR gigante ---------- */
+.qrbig{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:3vmin;background:rgba(6,5,14,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);animation:fadeIn .25s ease both}
+.qrbig[hidden]{display:none}
+.qrbig-card{position:relative;display:flex;align-items:center;gap:5vmin;padding:4vmin;border-radius:32px;background:var(--card,#17142B);border:1px solid var(--line);box-shadow:0 40px 120px rgba(0,0,0,.6);max-width:96vw;animation:rise .4s var(--ease-pop) both}
+.qrbig-code{flex:none;width:min(72vh,56vw);height:min(72vh,56vw);padding:min(2.4vh,1.8vw);border-radius:24px;background:#fff}
+.qrbig-code canvas,.qrbig-code img{width:100%!important;height:100%!important;display:block;image-rendering:pixelated}
+.qrbig-tx{display:flex;flex-direction:column;gap:2vh;min-width:0;max-width:min(36vw,560px)}
+.qrbig-tx h2{font-family:var(--font-display);font-size:clamp(34px,5vw,84px);line-height:.95;letter-spacing:-.03em}
+.qrbig-room{font-size:clamp(18px,2vw,30px);color:var(--z3);font-weight:600}
+.qrbig-room b{display:block;font-family:var(--font-display);font-size:clamp(48px,6.4vw,118px);white-space:nowrap;line-height:1;letter-spacing:.08em;background:var(--grad-sunset,linear-gradient(100deg,#FF3D8B,#FF8A3D,#FFD23F));-webkit-background-clip:text;background-clip:text;color:transparent}
+.qrbig-steps{font-size:clamp(15px,1.5vw,22px);color:var(--z3);line-height:1.4}
+.qrbig-url{font-size:clamp(12px,1.1vw,16px);color:var(--mute);word-break:break-all}
+.qrbig-x{position:absolute;right:14px;top:14px}
+@media (orientation:portrait),(max-width:760px){
+  .qrbig-card{flex-direction:column;text-align:center;gap:3vh}
+  .qrbig-code{width:min(82vw,56vh);height:min(82vw,56vh)}
+  .qrbig-tx{max-width:90vw;align-items:center}
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+/* ---------- modo proyector: nada choca con el logo ---------- */
+.proj-ov{--top:calc(4vh + clamp(60px,9vh,110px) + 5vh)}
+.proj-ov .info{top:var(--top);bottom:auto;transform:none;max-height:calc(100vh - var(--top) - 4vh);justify-content:flex-start}
+.proj-ov .info h2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;overflow-wrap:anywhere;padding-bottom:.06em;flex:none}
+.proj-ov .info h2[data-len="s"]{font-size:clamp(36px,5.2vw,100px)}
+.proj-ov .info h2[data-len="m"]{font-size:clamp(32px,4.3vw,82px)}
+.proj-ov .info h2[data-len="l"]{font-size:clamp(28px,3.5vw,66px);-webkit-line-clamp:4}
+.proj-ov .info h2[data-len="xl"]{font-size:clamp(24px,2.8vw,54px);-webkit-line-clamp:5}
+.proj .stage{top:var(--top,calc(4vh + clamp(60px,9vh,110px) + 5vh))!important;transform:none!important;width:min(50vw,calc((100vh - var(--top,18vh) - 30vh) * 16 / 9))!important}
+/* QR del proyector más grande (y se amplía con clic o con la tecla Q) */
+.proj-ov .qrbox{cursor:zoom-in;padding:14px 20px 14px 14px;gap:18px;transition:transform .25s var(--ease-pop)}
+.proj-ov .qrbox:hover{transform:scale(1.03)}
+.proj-ov .qrbox canvas,.proj-ov .qrbox img{width:clamp(130px,19vh,230px)!important;height:clamp(130px,19vh,230px)!important;padding:8px}
+.proj-ov .qrbox b{font-size:clamp(16px,1.5vw,24px)}
+.proj-ov .qrbox span{font-size:clamp(12px,1vw,16px)}
+.proj-ov .qrbox::after{content:"🔍 Clic o tecla Q para ampliar";position:absolute;left:14px;top:-14px;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;background:var(--volt);color:var(--bg)}
+
+/* ---------- táctil: botones de al menos 44 px ---------- */
+@media (hover:none){
+  .iconbtn{width:44px;height:44px}
+  .mixnow{height:44px}
+  .chip{min-height:44px}
+}
+
+/* el confeti no pasa por encima del QR grande (no estorba al escanear) */
+.qr-open #fx{visibility:hidden}

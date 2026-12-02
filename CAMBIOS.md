@@ -46,3 +46,58 @@ Arreglos de la auditoría (15 errores):
 - Mantiene toda la animación de la versión 4: caída en la intro, "i" que bailan como ecualizador con la música, sombra 3D que sigue al mouse (o la inclinación del celular), letras que saltan y suenan al tocarlas, y ola + confeti al hacer clic.
 - Ícono de la pestaña con las tres "i" en los nuevos colores.
 - El resto de la interfaz (colores, tipografías, paneles) queda igual que antes.
+
+## Versión 7 · Auditoría: orden de reproducción, filtros, QR y proyector
+
+**Lo que pediste**
+- **El orden ahora se respeta siempre.**
+  - Sin votos: suena en el orden de la cola. Si tocas una del medio, después siguen las que vienen y luego las que quedaron atrás sin sonar (antes se saltaban).
+  - Con "🔥 Más votadas suenan primero": la mezcla automática va a la que tiene más votos. Si empatan, desempatan las reacciones que recibió (😍💃👏…) y luego el orden de la cola.
+  - "Ya sonaron" y "Por sonar" ya no se borran antes de tiempo (antes se reiniciaban al empezar la última canción).
+- **Filtros ordenados y reales:** Todas · Por sonar · Ya sonaron · ❤ Me gusta, cada uno con su número.
+  - "Por sonar" muestra las canciones exactamente en el orden en que van a sonar.
+  - "Ya sonaron" muestra la más reciente arriba.
+  - El número de cada fila es su turno (la siguiente lleva un 1 amarillo); las que ya sonaron llevan ✓.
+  - "Más votadas suenan primero" ahora es un interruptor aparte: cambia el orden, no filtra.
+- **QR grande:** botón "🔍 Mostrar QR en grande" (o clic en el QR, o tecla Q). Ocupa casi toda la pantalla con el código de la sala y los pasos. Se cierra con Esc o la ✕. El QR del panel y del proyector también son más grandes, y ahora se ven nítidos.
+- **Proyector:** el título empieza debajo del logo y se achica si es largo (hasta 4-5 líneas), así que ya no choca con el logo. Probado en 1920×1080, 1366×768 y 1024×768.
+
+**Otros errores que encontré y corregí**
+- El botón con el ícono de onda era "Mezclar ya", pero no tenía texto. Ahora dice "Mezclar ya" y al pasar el mouse muestra cuál viene.
+- Los títulos se limpian: sin "(Official Video)", "[Visualizer]", "(Letra)"… (se mantiene "feat.").
+- Activar aleatorio con "Más votadas" encendido ahora avisa que mandan los votos.
+- En celular y tablet, los botones miden al menos 44 px (más fáciles de tocar).
+- El confeti ya no pasa por encima del QR grande.
+- El filtro activo se ve bien desde que abres la página.
+
+**Pruebas**: 26 pruebas automáticas con un YouTube simulado (orden, vueltas, votos, mezcla automática, filtros, QR y proyector en 3 tamaños de pantalla): todas pasan.
+
+## Versión 8 · Intro de apertura súper dinámica
+
+- **Montaje tipo videoclip:** al abrir, 7 tarjetas de colores cambian al ritmo (PIDE · VOTA · REACCIONA · MEZCLA · EN VIVO · SUENA · TU CLASE). Si ya hay canciones en la cola, aparecen sus portadas.
+- **Logo gigante:** las tarjetas salen volando y cae el logo MUZiii enorme, con la frase "La playlist la ponen ustedes.".
+- **Cursor propio:** un botón "▶ Entrar" sigue al mouse; sobre el logo cambia a "¡Tócame!" (el logo salta y suena).
+- **Todo se inclina con el mouse** (efecto 3D), y hay un contador 00→100, la hora en vivo y "Clase en vivo".
+- **Entrada:** con un clic (o Enter) la app se abre en un círculo que nace donde hiciste clic, y sus partes entran una tras otra.
+- La primera vez dura unos 4 segundos; si recargas la página en la misma sesión, la intro es corta (1,7 s).
+- En celular no hay cursor (se toca para entrar) y las tarjetas se adaptan. Si el equipo pide "menos movimiento", no aparece.
+
+## v9 · Movimiento en toda la app (sin sonido de fondo)
+
+Inspirado en el estilo de uncommondesign.group, pero con la línea gráfica de Muziii.
+
+- **Cursor propio** (solo en computadora): un punto y una etiqueta que cambia según lo que señalas:
+  "▶ Reproducir" en la cola, "🔥 Votar", "❤ Me gusta", "Mezclar ⏭", "🔍 Ampliar" en el QR, "Filtrar"…
+  En los campos de texto vuelve el cursor normal. En celular y en modo proyector no aparece.
+- **Scroll suave** con inercia en la columna central.
+- **Portada que reacciona al scroll**: el título sube y se achica, la portada gira y se hace pequeña.
+- **Cinta de palabras** (Pide · Vota · Reacciona · Mezcla…) en dos franjas inclinadas; corre sola,
+  se acelera cuando haces scroll y cuando la música está sonando sigue el ritmo.
+- **Títulos que entran palabra por palabra** y bloques que aparecen suavemente al llegar a ellos.
+- **Vista previa flotante**: al pasar el mouse por una canción de la cola aparece su miniatura y título.
+- **La lista se inclina un poquito** según la velocidad del scroll.
+- **Etiqueta de sección y reloj** en la esquina de la portada (/Inicio, /Agregar, /La cola · LIMA 20:58).
+- **Barrida de color** bajo la barra de botones al saltar con el menú.
+- Con "reducir movimiento" activado en el sistema, todo esto se apaga.
+
+Archivos nuevos: `js/ui/motion.js`, `css/motion.css`. Probado: 26 de 26 pruebas de reproducción bien.

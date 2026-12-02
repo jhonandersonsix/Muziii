@@ -4,7 +4,7 @@
 import { state, update, current, byId, score, subscribe, addTracks } from '../core/store.js';
 import { upcoming, onAdded } from '../core/player.js';
 import { MAX_PENDING_PER_STUDENT, REACTIONS, ROOM_KEY } from '../core/config.js';
-import { storage } from '../core/utils.js';
+import { storage, cleanTitle } from '../core/utils.js';
 import { connect, isLive } from './transport.js';
 import * as decks from './decks.js';
 
@@ -63,7 +63,7 @@ function schedule() {
   timer = setTimeout(() => { timer = null; publish(); }, 200);
 }
 
-const slim = t => ({ id: t.id, vid: t.vid, title: t.title || '', ch: t.ch || '', who: t.who || '', uid: t.uid || '', score: score(t), voters: t.voters || [] });
+const slim = t => ({ id: t.id, vid: t.vid, title: cleanTitle(t.title), ch: t.ch || '', who: t.who || '', uid: t.uid || '', score: score(t), voters: t.voters || [] });
 
 function publish() {
   if (!code || !T) return;
@@ -122,6 +122,8 @@ function handle(msg) {
     const now = Date.now();
     if (now - (lastReact.get(msg.uid) || 0) < 500) return;   // sin lluvia infinita
     lastReact.set(msg.uid, now);
+    const t = current();
+    if (t) { t.hype = (t.hype || 0) + 1; update(); }   // el "ánimo" de la canción que suena
     handlers.react(msg.emoji, name);
   }
 }

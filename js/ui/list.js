@@ -1,8 +1,8 @@
 // Muzi · la cola: filas tipo Spotify con votos (Jam), me gusta, quitar y arrastrar para reordenar.
 
-import { $, esc, fmt, thumb, REDUCED_MOTION } from '../core/utils.js';
-import { state, update, visibleTracks, byId, score } from '../core/store.js';
-import { play } from '../core/player.js';
+import { $, esc, fmt, thumb, cleanTitle, REDUCED_MOTION } from '../core/utils.js';
+import { state, update, byId, score } from '../core/store.js';
+import { play, pendingOrder } from '../core/player.js';
 import { ensureMeta } from '../services/meta.js';
 import { toast, burst } from './effects.js';
 
@@ -67,13 +67,42 @@ const ICON = {
   x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>'
 };
 
+/** Lo que se ve en la cola según el filtro, en un orden que tiene sentido para cada uno. */
+function orderedTracks(pend) {
+  const q = state.query;
+  const match = t => !q || `${t.title} ${t.ch} ${t.who}`.toLowerCase().includes(q);
+  const cur = byId(state.cur);
+  let list;
+  switch (state.filter) {
+    case 'next':   // exactamente lo que va a sonar, en ese orden
+      list = pend; break;
+    case 'done': { // lo último que sonó, arriba
+      const seen = new Set(); list = [];
+      [...state.history].reverse().forEach(id => { const t = byId(id); if (t && state.played.has(id) && !seen.has(id)) { seen.add(id); list.push(t); } });
+      state.tracks.forEach(t => { if (state.played.has(t.id) && !seen.has(t.id)) list.push(t); });
+      break;
+    }
+    case 'liked':
+      list = state.tracks.filter(t => t.liked); break;
+    default:       // Todas: la que suena, lo que sigue (en orden real) y al final lo que ya sonó
+      if (state.voteMode || state.shuffle) {
+        const ids = new Set(pend.map(t => t.id));
+        list = [...(cur ? [cur] : []), ...pend, ...state.tracks.filter(t => t !== cur && !ids.has(t.id))];
+      } else list = state.tracks;   // orden de la cola (el que armas arrastrando)
+  }
+  return list.filter(match);
+}
+
+let posOf = new Map();   // id -> lugar en el que va a sonar (1 = la siguiente)
+
 function rowInner(t) {
-  const n = state.tracks.indexOf(t) + 1;
+  const pos = posOf.get(t.id);
+  const n = t.id === state.cur ? '' : t.blocked ? '⚠' : pos ? pos : state.played.has(t.id) ? '✓' : '·';
   const sc = score(t);
   const live = t.voters && t.voters.length ? ` title="${t.voters.length} desde la sala"` : '';
   return `
-    <span class="n"><span class="num">${n}</span><span class="eqb"><i></i><i></i><i></i></span><button class="pl" type="button" data-act="play" aria-label="Reproducir">${ICON.play}</button></span>
-    <span class="song"><img loading="lazy" alt="" src="${thumb(t.vid)}"><span style="min-width:0"><p class="tt">${esc(t.title || 'Cargando título…')}</p><p class="ch">${t.blocked ? '⚠ No se pudo reproducir aquí' : esc(t.ch || 'YouTube')}</p></span></span>
+    <span class="n"><span class="num${pos === 1 ? ' nx1' : ''}"${pos ? ` title="Suena en el puesto ${pos}"` : ''}>${n}</span><span class="eqb"><i></i><i></i><i></i></span><button class="pl" type="button" data-act="play" aria-label="Reproducir">${ICON.play}</button></span>
+    <span class="song"><img loading="lazy" alt="" src="${thumb(t.vid)}"><span style="min-width:0"><p class="tt">${esc(cleanTitle(t.title) || 'Cargando título…')}</p><p class="ch">${t.blocked ? '⚠ No se pudo reproducir aquí' : esc(t.ch || 'YouTube')}</p></span></span>
     <span class="who">${t.who ? `La puso <b>${esc(t.who)}</b>` : 'La clase'}</span>
     <span class="likes"><button class="vote${sc ? ' on' : ''}" type="button" data-act="vote" aria-label="Votar para que suene antes"${live}>🔥<b>${sc}</b></button><button class="heart${t.liked ? ' on' : ''}" type="button" data-act="like" aria-label="Me gusta" aria-pressed="${t.liked}">${ICON.heart}</button></span>
     <span class="dur">${t.dur ? fmt(t.dur) : '—'}</span>
@@ -90,7 +119,7 @@ function placeRows(list, v) {
   let prev = null;
   v.forEach((t, k) => {
     seen.add(t.id);
-    const sig = [state.tracks.indexOf(t), t.id === state.cur, t.title, t.ch, t.who, score(t), t.liked, t.dur, t.blocked, (t.voters || []).length].join('|');
+    const sig = [posOf.get(t.id) || (state.played.has(t.id) ? 'p' : ''), t.id === state.cur, t.title, t.ch, t.who, score(t), t.liked, t.dur, t.blocked, (t.voters || []).length].join('|');
     let r = rows.get(t.id);
     const cls = 'tr' + (t.id === state.cur ? ' cur' : '') + (t.uid ? ' fromroom' : '');
     if (!r) {
@@ -129,7 +158,12 @@ const EMPTY_BY_FILTER = {
 };
 
 export function renderList() {
-  const v = visibleTracks();
+  const pend = pendingOrder();
+  posOf = new Map(pend.map((t, i) => [t.id, i + 1]));
+  const v = orderedTracks(pend);
+  // cuántas hay en cada filtro
+  const cnt = { all: state.tracks.length, next: pend.length, done: state.tracks.filter(t => state.played.has(t.id)).length, liked: state.tracks.filter(t => t.liked).length };
+  document.querySelectorAll('.chip[data-f]').forEach(c => { const i = c.querySelector('.cnt'); if (i) i.textContent = cnt[c.dataset.f] ?? ''; });
   const empty = $('empty');
   if (!state.tracks.length) {
     empty.innerHTML = '<b>La cola está vacía</b>Pega el primer link de YouTube y abre la sesión 🎧';

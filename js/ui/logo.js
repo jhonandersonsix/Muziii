@@ -116,7 +116,8 @@ function animate(host, { isPlaying, onBurst }) {
 
   const t0 = performance.now();
   if (host.hasAttribute('data-logo-intro') && !REDUCED) {
-    parts.forEach((p, i) => { p.y = -700; p.r = (i % 2 ? 1 : -1) * 22; p.hold = 120 + i * 110; if (p.type === 'bar') p.lvl = 0; });
+    const delay = +host.dataset.logoDelay || 0;   // la intro puede hacerlo caer más tarde
+    parts.forEach((p, i) => { p.y = -700; p.r = (i % 2 ? 1 : -1) * 22; p.hold = delay + 120 + i * 110; if (p.type === 'bar') p.lvl = 0; });
   }
 
   // inclinación: mouse o giroscopio

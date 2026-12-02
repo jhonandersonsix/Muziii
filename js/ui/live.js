@@ -5,7 +5,7 @@ import { $, esc, storage, REDUCED_MOTION } from '../core/utils.js';
 import { state, update } from '../core/store.js';
 import { ROOM_KEY } from '../core/config.js';
 import * as room from '../services/room.js';
-import { setQR, WA_URL } from './add.js';
+import { setQR, setQRInfo, WA_URL } from './add.js';
 import { toast, burst } from './effects.js';
 
 const COLORS = ['#FF3D8B', '#FF8A3D', '#FFD23F', '#3DF2B0', '#4D7CFF', '#A78BFA'];
@@ -65,6 +65,7 @@ function paint(code) {
     $('roomCode').textContent = code; $('roomChipCode').textContent = code;
     const url = room.roomUrl(code);
     setQR(url);
+    setQRInfo({ title: '¡Entra a la sala!', room: code, steps: '1. Abre la cámara del celular  ·  2. Apunta al código  ·  3. Pon tu nombre y pide tu canción 🎶' });
     $('qrT').textContent = 'Entra a la sala ' + code;
     $('qrS').textContent = 'Escanea con tu celular: pide tu canción, vota y reacciona en vivo.';
     $('qr2T').textContent = '¡Entra a la sala!';
@@ -75,6 +76,7 @@ function paint(code) {
     paintPeople(room.roomPeople());
   } else {
     setQR(WA_URL);
+    setQRInfo({ title: 'Pide tu canción', room: '', steps: 'Te abre WhatsApp con el mensaje listo: pega tu link de YouTube y envíalo.' });
     $('qrT').textContent = 'Escanea y pide tu canción';
     $('qrS').textContent = 'Te abre WhatsApp con el mensaje listo. Pega tu link de YouTube y envíalo.';
     $('qr2T').textContent = '¿Quieres poner tu canción?';

@@ -43,20 +43,66 @@ const loadQR = () => qrLib ??= new Promise((ok, fail) => {
 
 export const WA_URL = 'https://wa.me/' + WA_NUMBER + '?text=' + encodeURIComponent(WA_MESSAGE);
 
-/** Dibuja los dos QR (panel y proyector) apuntando a `url`. */
+// Lo que muestra el QR gigante (se actualiza al abrir o cerrar la sala).
+let qrInfo = { url: '', title: 'Pide tu canción', room: '', steps: 'Te abre WhatsApp con el mensaje listo: pega tu link de YouTube y envíalo.' };
+export function setQRInfo(info) { qrInfo = { ...qrInfo, ...info }; if (!$('qrBig').hidden) paintBig(); }
+
+/** Dibuja los dos QR (panel y proyector) apuntando a `url`. Se dibujan grandes y se achican con CSS: siempre nítidos. */
 export async function setQR(url) {
+  qrInfo.url = url;
   try {
     await loadQR();
-    ['qr', 'qr2'].forEach((id, i) => {
+    ['qr', 'qr2'].forEach(id => {
       $(id).innerHTML = '';
-      new QRCode($(id), { text: url, width: i ? 192 : 148, height: i ? 192 : 148, colorDark: '#0B0B0D', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+      new QRCode($(id), { text: url, width: 320, height: 320, colorDark: '#0B0B0D', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
     });
+    if (!$('qrBig').hidden) paintBig();
   } catch { $('qr').closest('.qrcard').hidden = true; document.querySelector('.qrbox').hidden = true; }
+}
+
+/* ---------- QR en grande (para que lo escaneen desde el fondo del salón) ---------- */
+let lastFocus = null;
+async function paintBig() {
+  $('qrBigT').textContent = qrInfo.title;
+  $('qrBigRoom').innerHTML = qrInfo.room ? `Código <b>${qrInfo.room}</b>` : '';
+  $('qrBigS').textContent = qrInfo.steps;
+  $('qrBigU').textContent = qrInfo.url.replace(/^https?:\/\//, '').replace(/\?text=.*/, '');
+  try {
+    await loadQR();
+    $('qrBigImg').innerHTML = '';
+    new QRCode($('qrBigImg'), { text: qrInfo.url, width: 1024, height: 1024, colorDark: '#0B0B0D', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M });
+  } catch { $('qrBigImg').textContent = 'No se pudo dibujar el QR. Revisa tu internet.'; }
+}
+export function openBigQR() {
+  if (!qrInfo.url) return;
+  lastFocus = document.activeElement;
+  $('qrBig').hidden = false;
+  document.body.classList.add('qr-open');
+  paintBig();
+  $('qrBigX').focus();
+}
+export function closeBigQR() {
+  if ($('qrBig').hidden) return;
+  $('qrBig').hidden = true;
+  document.body.classList.remove('qr-open');
+  lastFocus?.focus?.();
+}
+export const bigQROpen = () => !$('qrBig').hidden;
+
+function initBigQR() {
+  $('qrZoom').onclick = openBigQR;
+  $('qrBigBtn').onclick = openBigQR;
+  $('qrBox').onclick = openBigQR;
+  $('qrBox').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openBigQR(); } };
+  $('qrBigX').onclick = closeBigQR;
+  $('qrBig').addEventListener('click', e => { if (e.target === $('qrBig')) closeBigQR(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && bigQROpen()) { e.stopImmediatePropagation(); closeBigQR(); } }, true);
 }
 
 function initQR() {
   $('waLink').href = WA_URL;
   setQR(WA_URL);
+  initBigQR();
 }
 
 export function initAdd() {
@@ -65,16 +111,17 @@ export function initAdd() {
   $('addForm').addEventListener('submit', onSubmit);
 
   const filters = $$('.chip[data-f]');
+  filters.forEach(x => x.classList.toggle('on', x.dataset.f === state.filter));
   filters.forEach(c => c.addEventListener('click', () => {
     filters.forEach(x => x.classList.toggle('on', x === c));
     state.filter = c.dataset.f; update();
   }));
   // el orden por votos es un modo de reproducción: no depende del filtro que estés viendo
   const vm = $('voteMode');
-  const paintVm = () => { vm.classList.toggle('on', state.voteMode); vm.setAttribute('aria-pressed', state.voteMode); };
+  const paintVm = () => { vm.classList.toggle('on', state.voteMode); vm.setAttribute('aria-checked', state.voteMode); };
   vm.addEventListener('click', () => {
     state.voteMode = !state.voteMode; paintVm(); update();
-    toast(state.voteMode ? 'Ahora suenan primero las más votadas 🔥' : 'Vuelve el orden de la cola');
+    toast(state.voteMode ? 'Ahora suenan primero las más votadas 🔥 (si empatan, manda el orden de la cola)' : 'Vuelve el orden de la cola');
   });
   paintVm();
   vm.addEventListener('muzi:paint', paintVm);

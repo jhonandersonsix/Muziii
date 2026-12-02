@@ -22,3 +22,7 @@ export const storage = {
   get(key, fallback = null) { try { const v = localStorage.getItem(key); return v === null ? fallback : JSON.parse(v); } catch { return fallback; } },
   set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* sin almacenamiento */ } }
 };
+
+/** Título más limpio para mostrar: quita "(Official Video)", "[Visualizer]", "(Letra)", etc. Mantiene "(feat. …)". */
+const NOISE = /\s*[\(\[][^\)\]]*\b(official|oficial|video|v[ií]deo|visualizer|lyrics?|letra|audio|hd|hq|4k|mv|clip|remastered)\b[^\)\]]*[\)\]]/gi;
+export const cleanTitle = s => { const c = String(s || '').replace(NOISE, '').replace(/\s{2,}/g, ' ').trim(); return c || String(s || ''); };

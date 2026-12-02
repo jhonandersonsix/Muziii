@@ -1,7 +1,7 @@
 // Muzi · todo lo que muestra "qué suena": portada, estadísticas, panel Ahora suena,
 // barra inferior y modo proyector.
 
-import { $, esc, thumb } from '../core/utils.js';
+import { $, esc, thumb, cleanTitle } from '../core/utils.js';
 import { state, current, score } from '../core/store.js';
 import { pickNext, upcoming, play } from '../core/player.js';
 import { countTo, tintFrom, buildWave } from './effects.js';
@@ -42,8 +42,10 @@ export function renderPanels() {
 
   // lo que sigue
   const nexts = upcoming(4).filter(t => t.id !== state.cur);
+  const nx1 = nexts[0];
+  $('mixA').title = nx1 ? `Mezclar ya → ${cleanTitle(nx1.title) || 'la siguiente'}` : 'No hay otra canción en la cola';
   $('upnext').innerHTML = nexts.length
-    ? nexts.map((t, k) => `<div class="it" data-id="${t.id}" style="animation-delay:${k * 60}ms"><img alt="" src="${thumb(t.vid)}"><div style="min-width:0"><p class="t">${esc(t.title || 'Cargando…')}</p><p class="w">${t.who ? 'La puso ' + esc(t.who) : 'La clase'}</p></div></div>`).join('')
+    ? nexts.map((t, k) => `<div class="it" data-id="${t.id}" style="animation-delay:${k * 60}ms"><img alt="" src="${thumb(t.vid)}"><div style="min-width:0"><p class="t">${esc(cleanTitle(t.title) || 'Cargando…')}</p><p class="w">${t.who ? 'La puso ' + esc(t.who) : 'La clase'}</p></div></div>`).join('')
     : '<p class="w" style="color:var(--mute);font-size:13px">Nada en espera todavía.</p>';
 
   renderNow();
@@ -54,12 +56,13 @@ function renderNow() {
   $('bLike').classList.toggle('on', !!t?.liked);
   if (!t) return;
   const who = t.who ? 'La puso ' + t.who : 'La puso la clase';
-  $('npT').textContent = t.title || 'Cargando…';
+  const title = cleanTitle(t.title);
+  $('npT').textContent = title || 'Cargando…';
   $('npB').textContent = who;
-  $('bT').textContent = t.title || 'Cargando…';
+  $('bT').textContent = title || 'Cargando…';
   $('bW').textContent = (t.who ? 'La puso ' + t.who : 'La clase') + (t.ch ? ' · ' + t.ch : '');
   $('bThumb').src = thumb(t.vid);
-  document.title = `▶ ${t.title || 'Muzi'} · Muzi`;
+  document.title = `▶ ${title || 'Muzi'} · Muzi`;
 
   // título largo: se desliza como en Spotify
   const tx = $('bT'), box = tx.parentElement;
@@ -79,11 +82,14 @@ function renderNow() {
 export function renderProjector() {
   const t = current(); if (!t) return;
   $('pjBg').style.backgroundImage = `url(${thumb(t.vid, 'hqdefault')})`;
-  $('pjT').textContent = t.title || 'Cargando…';
+  const title = cleanTitle(t.title) || 'Cargando…';
+  $('pjT').textContent = title;
+  // títulos largos: letra más chica para que nunca choquen con el logo ni se salgan
+  $('pjT').dataset.len = title.length > 55 ? 'xl' : title.length > 34 ? 'l' : title.length > 20 ? 'm' : 's';
   $('pjW').innerHTML = `La puso <b>${esc(t.who || 'la clase')}</b>`;
   const nx = upcoming(3).filter(x => x.id !== t.id);
   const html = nx.length
-    ? '<p class="nxl">Sigue</p>' + nx.map((n, i) => `<div class="nxi" style="animation-delay:${i * 80}ms"><img alt="" src="${thumb(n.vid)}"><div><b>${esc(n.title || 'Cargando…')}</b><span>${n.who ? 'La puso ' + esc(n.who) : 'La clase'}${score(n) ? ` · 🔥 ${score(n)}` : ''}</span></div></div>`).join('')
+    ? '<p class="nxl">Sigue</p>' + nx.map((n, i) => `<div class="nxi" style="animation-delay:${i * 80}ms"><img alt="" src="${thumb(n.vid)}"><div><b>${esc(cleanTitle(n.title) || 'Cargando…')}</b><span>${n.who ? 'La puso ' + esc(n.who) : 'La clase'}${score(n) ? ` · 🔥 ${score(n)}` : ''}</span></div></div>`).join('')
     : '<p class="nxl">Sigue</p><div class="nxi"><div><b>Agrega más canciones 🎧</b></div></div>';
   if ($('pjNx').dataset.h !== html) { $('pjNx').dataset.h = html; $('pjNx').innerHTML = html; }
 }

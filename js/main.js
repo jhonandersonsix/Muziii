@@ -19,17 +19,20 @@ import { renderPanels, initPanels, knobTo } from './ui/panels.js';
 import { initControls, updateMediaSession } from './ui/controls.js';
 import { initAdd } from './ui/add.js';
 import { initNav } from './ui/nav.js';
-import { initAmbient, splash, toast } from './ui/effects.js';
+import { initAmbient, toast } from './ui/effects.js';
+import { intro } from './ui/intro.js';
+import { initMotion } from './ui/motion.js';
 import { initLive } from './ui/live.js';
 import { mountLogos } from './ui/logo.js';
 import { burst } from './ui/effects.js';
 
+restore();
+// Intro de apertura (montaje + logo gigante + cursor propio). Va antes de montar los logos para fijar su caída.
+intro();
 // Logo vivo: las "i" bailan cuando suena la música; tocarlo lanza confeti.
 mountLogos({ isPlaying: () => !document.body.classList.contains('paused'), onBurst: burst });
 // El logo del menú ya no recarga la página (cortaría la música): vuelve arriba.
 document.querySelector('.side .logo')?.addEventListener('click', e => { e.preventDefault(); document.querySelector('[data-go="top"]')?.click(); });
-splash();
-restore();
 const received = importFromHash();
 
 subscribe(renderList);
@@ -46,5 +49,6 @@ initNav();
 initAmbient();
 initLive();
 update();
+initMotion();
 
 if (received) setTimeout(() => toast(`${received} canciones llegaron desde el link 🎧`), 1700);

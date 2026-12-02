@@ -21,15 +21,24 @@
 <link rel="stylesheet" href="css/logo.css">
 <link rel="stylesheet" href="css/live.css">
 <link rel="stylesheet" href="css/responsive.css">
+<link rel="stylesheet" href="css/v7.css">
+<link rel="stylesheet" href="css/intro.css">
+<link rel="stylesheet" href="css/motion.css">
 <script type="module" src="js/main.js"></script>
 </head>
 <body>
 <!-- Intro animada -->
-<div class="splash" id="splash" aria-hidden="true">
-  <div class="splash-in">
-    <span class="splash-logo" data-logo data-logo-intro data-logo-quiet></span>
-    <p class="splash-sub">Tú pones la música. Muzi la mezcla.</p>
+<div class="intro" id="splash" aria-hidden="true">
+  <div class="in-bg"></div>
+  <div class="in-top"><span class="in-live"><i></i>Clase en vivo</span><span class="in-clock" id="inClock"></span></div>
+  <span class="in-side l">/MUZIII</span><span class="in-side r">La playlist de tu clase</span>
+  <div class="in-stage"><div class="in-reel" id="inReel"></div></div>
+  <div class="in-main">
+    <span class="in-logo" data-logo data-logo-intro data-logo-quiet></span>
+    <p class="in-line"><span class="ln"><span>La playlist la ponen</span></span><span class="ln"><span><em>ustedes.</em> 🎶</span></span></p>
   </div>
+  <div class="in-bottom"><span class="in-count" id="inCount">00</span><span class="in-skip">Clic o Enter para entrar</span></div>
+  <div class="in-cursor" id="inCursor" aria-hidden="true"><div class="pill"><i>▶</i><span>Entrar</span></div></div>
 </div>
 
 <div class="fog" aria-hidden="true"><i></i><i></i></div>
@@ -83,7 +92,7 @@
     <div class="actions">
       <button class="bigplay mag" id="bigPlay" type="button" aria-label="Reproducir"><svg viewBox="0 0 24 24" id="bigIco"><path d="M8 5v14l11-7z"/></svg></button>
       <button class="iconbtn" id="shufA" type="button" aria-label="Aleatorio" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></button>
-      <button class="iconbtn" id="mixA" type="button" aria-label="Mezclar ya a la siguiente" title="Mezclar ya"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></button>
+      <button class="mixnow" id="mixA" type="button" aria-label="Mezclar ya: pasa a la siguiente canción mezclando" title="Pasa a la siguiente mezclando como un DJ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Mezclar ya</span></button>
       <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="q" type="search" placeholder="Buscar en la cola" aria-label="Buscar en la cola"></label>
     </div>
 
@@ -98,11 +107,12 @@
     </section>
 
     <div class="filters" role="group" aria-label="Filtrar">
-      <button class="chip on" type="button" data-f="all">Todas</button>
-      <button class="chip" type="button" data-f="next">Por sonar</button>
-      <button class="chip" type="button" data-f="liked">Me gusta</button>
-      <button class="chip mode" type="button" id="voteMode" aria-pressed="false" title="Cambia el orden en que suenan, no lo que se ve">🔥 Más votadas suenan primero</button>
-      <button class="chip" type="button" data-f="done">Ya sonaron</button>
+      <button class="chip on" type="button" data-f="all">Todas <i class="cnt"></i></button>
+      <button class="chip" type="button" data-f="next">Por sonar <i class="cnt"></i></button>
+      <button class="chip" type="button" data-f="done">Ya sonaron <i class="cnt"></i></button>
+      <button class="chip" type="button" data-f="liked">❤ Me gusta <i class="cnt"></i></button>
+      <span class="fsep" aria-hidden="true"></span>
+      <button class="chip mode" type="button" id="voteMode" role="switch" aria-checked="false" title="Cambia el ORDEN en que suenan: primero las que tienen más 🔥. No es un filtro."><span class="sw" aria-hidden="true"></span>🔥 Más votadas suenan primero</button>
     </div>
 
     <div class="thead" id="list-anchor"><span style="text-align:center">#</span><span>Canción</span><span>La puso</span><span></span><span style="text-align:right">⏱</span><span></span></div>
@@ -139,7 +149,7 @@
         </div>
       </div>
       <div class="upnext"><p class="lbl" style="margin-bottom:6px">Sigue en la cola</p><div id="upnext"></div></div>
-      <div class="qrcard"><div id="qr" aria-label="Código QR para pedir canción"></div><div><b id="qrT">Escanea y pide tu canción</b><span id="qrS">Te abre WhatsApp con el mensaje listo. Pega tu link de YouTube y envíalo.</span></div></div>
+      <div class="qrcard"><button class="qrzoom" id="qrZoom" type="button" aria-label="Ampliar el código QR"><div id="qr" aria-hidden="true"></div><span class="zoomtag">🔍 Ampliar</span></button><div><b id="qrT">Escanea y pide tu canción</b><span id="qrS">Te abre WhatsApp con el mensaje listo. Pega tu link de YouTube y envíalo.</span><button class="qrbig-btn" id="qrBigBtn" type="button">🔍 Mostrar QR en grande</button></div></div>
       <a class="wa" id="waLink" href="#" target="_blank" rel="noopener">
         <span class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 .9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg></span>
         <span><b>¿Estás desde el celular?</b><span>Mándale tu canción al profe por WhatsApp</span></span>
@@ -185,7 +195,20 @@
       <div class="nx" id="pjNx"></div>
     </div>
     <div class="pjfeed" id="pjFeed" aria-live="polite"></div>
-    <div class="qrbox"><div id="qr2"></div><div><b id="qr2T">¿Quieres poner tu canción?</b><span id="qr2S">Escanea y mándala por WhatsApp</span><span class="pjcode" id="pjCode" hidden></span></div></div>
+    <div class="qrbox" id="qrBox" role="button" tabindex="0" aria-label="Ampliar el código QR (tecla Q)" title="Clic o tecla Q para verlo en grande"><div id="qr2"></div><div><b id="qr2T">¿Quieres poner tu canción?</b><span id="qr2S">Escanea y mándala por WhatsApp</span><span class="pjcode" id="pjCode" hidden></span></div></div>
+  </div>
+  <div class="qrbig" id="qrBig" hidden role="dialog" aria-modal="true" aria-labelledby="qrBigT">
+    <div class="qrbig-card">
+      <button class="iconbtn qrbig-x" id="qrBigX" type="button" aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="qrbig-code" id="qrBigImg"></div>
+      <div class="qrbig-tx">
+        <p class="lbl" id="qrBigL">Escanea con tu celular</p>
+        <h2 id="qrBigT">Entra a la sala</h2>
+        <p class="qrbig-room" id="qrBigRoom"></p>
+        <p class="qrbig-steps" id="qrBigS">1. Abre la cámara · 2. Apunta al código · 3. Toca el enlace</p>
+        <p class="qrbig-url" id="qrBigU"></p>
+      </div>
+    </div>
   </div>
   <div class="reacts" id="reacts" aria-hidden="true"></div>
   <nav class="mtabs" aria-label="Vista"><button class="on" type="button" data-v="list">La cola</button><button type="button" data-v="np">Ahora suena</button></nav>

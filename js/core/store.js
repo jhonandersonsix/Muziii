@@ -40,6 +40,9 @@ export function update() {
 /** Votos totales: los de la compu del profe + uno por alumno de la sala. */
 export const score = t => (t.votes || 0) + (t.voters ? t.voters.length : 0);
 
+/** Reacciones que recibió mientras sonaba: sirven para desempatar canciones con los mismos votos. */
+export const hype = t => t.hype || 0;
+
 export const current = () => state.tracks.find(t => t.id === state.cur) || null;
 export const byId = id => state.tracks.find(t => t.id === id) || null;
 
